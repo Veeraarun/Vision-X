@@ -1,4 +1,4 @@
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../components/sidebar.jsx";
 import Topbar from "../components/Topbar";
 
 export default function DashboardLayout({ children }) {
