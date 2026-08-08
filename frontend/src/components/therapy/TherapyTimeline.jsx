@@ -1,0 +1,5 @@
+const stages = ["Clinical Intake", "AI Interview", "Blueprint", "VR Session", "Therapy Report"];
+
+export default function TherapyTimeline({ therapy, active = 3 }) {
+  return <section className="mt-7 rounded-2xl border border-slate-200 bg-white/75 p-6 shadow-sm backdrop-blur"><p className="text-xs font-semibold uppercase tracking-[.16em] text-blue-700">Clinical workflow</p><div className="mt-5 grid gap-4 sm:grid-cols-5">{stages.map((stage, index) => { const completed = index < active || (index === 2 && therapy); const current = index === active; return <div key={stage} className="relative flex items-center gap-2 sm:block"><div className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${completed ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-400"} ${current ? "ring-4 ring-blue-100" : ""}`}>{completed ? "✓" : index + 1}</div><p className={`mt-0 text-xs font-medium ${current ? "text-blue-700" : "text-slate-600"}`}>{stage}</p>{index < stages.length - 1 && <div className={`hidden sm:block absolute left-9 right-0 top-4 h-px ${completed ? "bg-blue-400" : "bg-slate-200"}`} />}</div>; })}</div></section>;
+}

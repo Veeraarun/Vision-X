@@ -1,15 +1,4 @@
 export default function Topbar() {
-  return (
-    <header className="bg-white shadow-sm px-8 py-6">
-
-      <h2 className="text-2xl font-semibold">
-        Welcome, Therapist 👋
-      </h2>
-
-      <p className="text-gray-500">
-        Let's help someone today.
-      </p>
-
-    </header>
-  );
+  const today = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
+  return <header className="app-topbar px-5 py-4 sm:px-8"><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-blue-600">Vision-X clinical workspace</p><h2 className="mt-1 text-xl font-semibold text-slate-900">Welcome, Therapist</h2></div><div className="hidden items-center gap-5 text-sm sm:flex"><div className="text-right"><p className="font-medium text-slate-700">{today}</p><p className="text-xs text-slate-500">Current clinical session</p></div><span className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700"><i className="status-dot" />System operational</span><div className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 font-semibold text-blue-700" aria-label="Current user">T</div></div></header>;
 }

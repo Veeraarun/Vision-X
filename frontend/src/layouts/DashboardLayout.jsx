@@ -3,7 +3,7 @@ import Topbar from "../components/Topbar";
 
 export default function DashboardLayout({ children }) {
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="flex min-h-screen bg-slate-50">
 
       <Sidebar />
 
@@ -11,7 +11,7 @@ export default function DashboardLayout({ children }) {
 
         <Topbar />
 
-        <main className="p-8">
+        <main className="app-main p-5 sm:p-8">
           {children}
         </main>
 

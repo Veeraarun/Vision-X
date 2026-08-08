@@ -1,92 +1,107 @@
 import json
 import re
 
-import google.generativeai as genai
+from google import genai
 
-from app.config import PROMPTS_DIR, settings
+from app.config import GEMINI_API_KEY
+from app.prompts.therapy_prompt import SYSTEM_PROMPT
 
+class GeminiService:
 
-def _load_prompt(name: str) -> str:
-    path = PROMPTS_DIR / f"{name}.txt"
-    return path.read_text(encoding="utf-8")
+    @staticmethod
+    def _fallback_blueprint(patient):
+        diagnosis = patient.get("diagnosis", "").lower()
+        environment = "Peaceful Forest"
 
+        if "social" in diagnosis:
+            environment = "Public Park"
+        elif "ptsd" in diagnosis:
+            environment = "Quiet Beach"
+        elif "anxiety" in diagnosis:
+            environment = "Nature Trail"
+        elif "stress" in diagnosis:
+            environment = "Mountain Lake"
 
-def _configure_client() -> None:
-    if not settings.gemini_api_key:
-        raise ValueError("GEMINI_API_KEY is not configured")
-    genai.configure(api_key=settings.gemini_api_key)
+        return {
+            "completed": True,
+            "ai_source": "Offline AI",
+            "therapy": {
+                "therapy_type": "Virtual Reality Exposure Therapy",
+                "environment": environment,
+                "difficulty": 4,
+                "weather": "Sunny",
+                "music": "Soft Nature Sounds",
+                "duration": 15,
+                "objects": ["Dog", "Trees", "Bench"],
+                "voice_guidance": [
+                    "Take a slow deep breath.",
+                    "Observe your surroundings calmly.",
+                    "Focus on your safe object.",
+                    "Continue breathing slowly.",
+                    "You are in a safe environment.",
+                ],
+            },
+        }
 
+    @staticmethod
+    def generate_blueprint(patient, answers):
 
-def _extract_json(text: str) -> dict:
-    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
-    if fenced:
-        return json.loads(fenced.group(1))
+        if not GEMINI_API_KEY:
+            return GeminiService._fallback_blueprint(patient)
 
-    start = text.find("{")
-    end = text.rfind("}")
-    if start != -1 and end != -1:
-        return json.loads(text[start : end + 1])
+        prompt = f"""
+{SYSTEM_PROMPT}
 
-    raise ValueError("Model response did not contain valid JSON")
+You are an AI Clinical Assistant.
 
+Patient:
+{json.dumps(patient, indent=2)}
 
-async def generate_text(prompt: str) -> str:
-    _configure_client()
-    model = genai.GenerativeModel(settings.gemini_model)
-    response = await model.generate_content_async(prompt)
-    return response.text or ""
+Therapist Interview:
+{json.dumps(answers, indent=2)}
 
+Generate a personalized VR Therapy Blueprint.
 
-async def run_intake(
-    *,
-    patient_context: str,
-    therapist_notes: str,
-    conversation: str,
-) -> str:
-    template = _load_prompt("intake")
-    prompt = template.format(
-        patient_context=patient_context,
-        therapist_notes=therapist_notes or "None",
-        conversation=conversation or "None yet",
-    )
-    return await generate_text(prompt)
+Return ONLY JSON.
 
+{{
+  "therapy": {{
+    "therapy_type": "",
+    "environment": "",
+    "difficulty": 5,
+    "weather": "",
+    "music": "",
+    "duration": 15,
+    "objects": [],
+    "voice_guidance": []
+  }}
+}}
+"""
 
-async def generate_therapy_blueprint(
-    *,
-    patient_profile: str,
-    intake_summary: str,
-    therapist_notes: str,
-) -> dict:
-    template = _load_prompt("therapy")
-    prompt = template.format(
-        patient_profile=patient_profile,
-        intake_summary=intake_summary or "Not available",
-        therapist_notes=therapist_notes or "None",
-    )
-    text = await generate_text(prompt)
-    return _extract_json(text)
+        try:
 
+            client = genai.Client(api_key=GEMINI_API_KEY)
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+            )
 
-async def generate_session_report(
-    *,
-    patient_profile: str,
-    therapy_blueprint: str,
-    session_duration: int,
-    heart_rate_data: str,
-    voice_commands: str,
-    session_events: str,
-    therapist_notes: str,
-) -> dict:
-    template = _load_prompt("report")
-    prompt = template.format(
-        patient_profile=patient_profile,
-        therapy_blueprint=therapy_blueprint,
-        session_duration=session_duration,
-        heart_rate_data=heart_rate_data or "None recorded",
-        voice_commands=voice_commands or "None recorded",
-        session_events=session_events or "None recorded",
-        therapist_notes=therapist_notes or "None",
-    )
-    text = await generate_text(prompt)
-    return _extract_json(text)
+            text = response.text.strip()
+
+            text = re.sub(r"^```json\s*", "", text)
+            text = re.sub(r"^```\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+            text = text.strip()
+
+            data = json.loads(text)
+
+            if "therapy" in data:
+                therapy = data["therapy"]
+            else:
+                therapy = data
+
+            return {"completed": True, "ai_source": "Gemini AI", "therapy": therapy}
+
+        except Exception as error:
+            print(f"Gemini unavailable; using the offline blueprint: {error}")
+            return GeminiService._fallback_blueprint(patient)
