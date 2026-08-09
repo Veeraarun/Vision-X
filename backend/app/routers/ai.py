@@ -5,6 +5,12 @@ from app.services.gemini import GeminiService
 
 router = APIRouter()
 
+_blueprint_store: dict[str, dict] = {}
+
+
+def get_blueprint_store() -> dict[str, dict]:
+    return _blueprint_store
+
 
 class BlueprintRequest(BaseModel):
     patient: dict
@@ -13,8 +19,10 @@ class BlueprintRequest(BaseModel):
 
 @router.post("/ai/blueprint")
 def blueprint(data: BlueprintRequest):
-
-    return GeminiService.generate_blueprint(
+    result = GeminiService.generate_blueprint(
         data.patient,
         data.answers,
     )
+    blueprint_id = str(len(_blueprint_store) + 1)
+    _blueprint_store[blueprint_id] = result
+    return result
