@@ -17,15 +17,27 @@ ELEVATED_HR_THRESHOLD = 100
 HIGH_HR_THRESHOLD = 120
 
 
-def _patient_summary(patient: Patient) -> str:
+def _patient_summary(patient) -> str:
+    if isinstance(patient, dict):
+        return json.dumps(
+            {
+                "id": patient.get("id"),
+                "name": patient.get("name"),
+                "age": patient.get("age"),
+                "diagnosis": patient.get("diagnosis"),
+                "notes": patient.get("notes"),
+                "goals": patient.get("goals"),
+            },
+            indent=2,
+        )
     return json.dumps(
         {
-            "id": patient.id,
-            "name": patient.name,
-            "age": patient.age,
-            "diagnosis": patient.diagnosis,
-            "notes": patient.notes,
-            "goals": patient.goals,
+            "id": getattr(patient, "id", None),
+            "name": getattr(patient, "name", None),
+            "age": getattr(patient, "age", None),
+            "diagnosis": getattr(patient, "diagnosis", None),
+            "notes": getattr(patient, "notes", None),
+            "goals": getattr(patient, "goals", None),
         },
         indent=2,
     )
@@ -103,17 +115,21 @@ async def create_blueprint(
 
 async def generate_report(
     *,
-    patient: Patient,
-    blueprint: TherapyBlueprint,
+    patient,
+    blueprint,
     session_duration_minutes: int,
-    heart_rate_readings: list[HeartRateReading],
-    voice_commands: list[VoiceCommand],
-    session_events: list[SessionEvent],
+    heart_rate_readings: list,
+    voice_commands: list,
+    session_events: list,
     therapist_notes: str | None,
 ) -> dict:
+    if isinstance(blueprint, dict):
+        blueprint_json = json.dumps(blueprint, indent=2)
+    else:
+        blueprint_json = blueprint.model_dump_json(indent=2)
     return await gemini.generate_session_report(
         patient_profile=_patient_summary(patient),
-        therapy_blueprint=blueprint.model_dump_json(indent=2),
+        therapy_blueprint=blueprint_json,
         session_duration=session_duration_minutes,
         heart_rate_data=_format_heart_rate(heart_rate_readings),
         voice_commands=_format_voice_commands(voice_commands),
