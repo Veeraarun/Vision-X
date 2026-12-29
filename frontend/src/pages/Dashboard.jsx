@@ -86,13 +86,14 @@ export default function Dashboard() {
               >
                 Explore the workspace <span className="ml-2" aria-hidden="true">→</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => setShowVrDemo(true)}
+              <a
+                href={vrDemoUrl}
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
               >
-                <span className="mr-2" aria-hidden="true">🥽</span> Launch VR demo
-              </button>
+                <span className="mr-2" aria-hidden="true">🥽</span> Launch VR demo <span className="ml-2" aria-hidden="true">↗</span>
+              </a>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-400">
               A project prototype for learning and exploration. It does not replace professional mental health care.
@@ -136,23 +137,23 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row lg:shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowVrDemo((current) => !current)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#123b4b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1b5364]"
-                aria-expanded={showVrDemo}
-                aria-controls="vision-x-vr-demo"
-              >
-                {showVrDemo ? "Close VR demo" : "Launch VR demo"}
-              </button>
               <a
                 href={vrDemoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#123b4b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1b5364]"
               >
-                Open in new tab ↗
+                Launch VR demo <span className="ml-2" aria-hidden="true">↗</span>
               </a>
+              <button
+                type="button"
+                onClick={() => setShowVrDemo((current) => !current)}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                aria-expanded={showVrDemo}
+                aria-controls="vision-x-vr-demo"
+              >
+                {showVrDemo ? "Close preview" : "Preview here"}
+              </button>
             </div>
           </div>
 
